@@ -9,3 +9,15 @@ and produces one report. Fictional data only; not running in production.
 - `src/test.js` - unit tests: `node src/test.js`
 - `src/build.js` - rebuilds the workflow JSON from sources: `node src/build.js`
 - `src/simulate.js` - runs the built workflow outside n8n: `node src/simulate.js`
+
+## Workflow Overview
+
+![Workflow Architecture](docs/screenshots/workflow-overview.png)
+
+## Execution Results
+
+![Reconciliation Results](docs/screenshots/execution-results.png)
+
+## Completed Report
+
+![Completed Report](docs/screenshots/completed-report.png)
