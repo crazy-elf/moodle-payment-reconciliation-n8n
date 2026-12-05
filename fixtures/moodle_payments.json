@@ -1,0 +1,7 @@
+[
+  { "payment_id": "PAY-1001", "user_ref": "student-a", "course_ref": "course-101", "amount": 49.00, "currency": "EUR", "status": "paid",    "created_at": "2026-11-29T08:00:00Z" },
+  { "payment_id": "PAY-1002", "user_ref": "student-b", "course_ref": "course-101", "amount": 49.00, "currency": "EUR", "status": "pending", "created_at": "2026-11-29T09:35:00Z" },
+  { "payment_id": "PAY-1003", "user_ref": "student-c", "course_ref": "course-202", "amount": 79.00, "currency": "EUR", "status": "pending", "created_at": "2026-11-29T08:30:00Z" },
+  { "payment_id": "PAY-1005", "user_ref": "student-e", "course_ref": "course-202", "amount": 79.00, "currency": "EUR", "status": "paid",    "created_at": "2026-11-29T07:45:00Z" },
+  { "payment_id": "PAY-1005", "user_ref": "student-e", "course_ref": "course-202", "amount": 79.00, "currency": "EUR", "status": "paid",    "created_at": "2026-11-29T07:45:00Z" }
+]

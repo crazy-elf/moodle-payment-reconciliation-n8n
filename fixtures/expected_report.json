@@ -1,0 +1,17 @@
+{
+  "_comment": "Expected output of 'Reconcile by payment_id' for moodle_payments.json + provider_payments.json with pending_threshold_minutes=60 and as_of=2026-11-29T10:00:00Z",
+  "check_status": "completed",
+  "checked_count": 5,
+  "attention_count": 3,
+  "ok_count": 1,
+  "pending_fresh_count": 1,
+  "attention": [
+    { "payment_id": "PAY-1003", "moodle_status": "pending",   "provider_status": "pending", "age_minutes": 90,  "category": "PENDING_STALE" },
+    { "payment_id": "PAY-1004", "moodle_status": "not_found", "provider_status": "paid",    "age_minutes": 50,  "category": "PAID_NOT_IN_MOODLE" },
+    { "payment_id": "PAY-1005", "moodle_status": "paid",      "provider_status": "paid",    "age_minutes": 135, "category": "DUPLICATE_RECORD" }
+  ],
+  "not_in_attention": [
+    { "payment_id": "PAY-1001", "category": "OK" },
+    { "payment_id": "PAY-1002", "category": "PENDING_FRESH", "age_minutes": 25 }
+  ]
+}

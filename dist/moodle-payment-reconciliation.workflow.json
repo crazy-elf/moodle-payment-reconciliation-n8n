@@ -1,0 +1,347 @@
+{
+  "name": "Moodle Payment Reconciliation Monitor (prototype)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Moodle Payment Reconciliation Monitor (prototype)\nFictional JSON data only. Nothing is written to Moodle, no emails are sent.\n\n**Tests:** change only the **Settings** node.\n- `pending_threshold_minutes` - stale pending threshold\n- `as_of` - fixed \"now\" for repeatable tests (empty = current time)\n- `simulate_outage` - none / moodle / provider",
+        "height": 260,
+        "width": 520
+      },
+      "id": "6d430f7b-8192-4b4a-8bc5-827c117017da",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f012e0e7-4b27-4f32-b635-4240c09d3d70",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "612dd6f3-890b-485e-95ad-9d3ff69b71c2",
+              "name": "pending_threshold_minutes",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "810e0dd4-1d1a-4e9e-9e97-dead2ed15bee",
+              "name": "as_of",
+              "value": "2026-11-29T10:00:00Z",
+              "type": "string"
+            },
+            {
+              "id": "3c74f292-2a3d-48ed-b5e2-84edcb053910",
+              "name": "simulate_outage",
+              "value": "none",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "088f6bc5-0f31-4787-a773-2f0d5b011bd0",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK SOURCE - fictional test data only. No real endpoints, tokens or client data.\n// In a real version replace this node with HTTP Request or a read-only MySQL query\n// that returns the same shape: { records: [ { payment_id, status, amount, currency, created_at } ] }.\nconst settings = $('Settings').first().json;\nif (settings.simulate_outage === 'moodle') {\n  throw new Error('Moodle source unavailable (simulated outage): no data received');\n}\n\nconst records = [\n  {\n    \"payment_id\": \"PAY-1001\",\n    \"user_ref\": \"student-a\",\n    \"course_ref\": \"course-101\",\n    \"amount\": 49,\n    \"currency\": \"EUR\",\n    \"status\": \"paid\",\n    \"created_at\": \"2026-11-29T08:00:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1002\",\n    \"user_ref\": \"student-b\",\n    \"course_ref\": \"course-101\",\n    \"amount\": 49,\n    \"currency\": \"EUR\",\n    \"status\": \"pending\",\n    \"created_at\": \"2026-11-29T09:35:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1003\",\n    \"user_ref\": \"student-c\",\n    \"course_ref\": \"course-202\",\n    \"amount\": 79,\n    \"currency\": \"EUR\",\n    \"status\": \"pending\",\n    \"created_at\": \"2026-11-29T08:30:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1005\",\n    \"user_ref\": \"student-e\",\n    \"course_ref\": \"course-202\",\n    \"amount\": 79,\n    \"currency\": \"EUR\",\n    \"status\": \"paid\",\n    \"created_at\": \"2026-11-29T07:45:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1005\",\n    \"user_ref\": \"student-e\",\n    \"course_ref\": \"course-202\",\n    \"amount\": 79,\n    \"currency\": \"EUR\",\n    \"status\": \"paid\",\n    \"created_at\": \"2026-11-29T07:45:00Z\"\n  }\n];\n\nreturn [{ json: { source: 'moodle', record_count: records.length, records } }];\n"
+      },
+      "id": "0a9987f6-0fad-461e-b024-1556d2b0e87c",
+      "name": "Fetch Moodle payments (mock)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// MOCK SOURCE - fictional test data only. No real endpoints, tokens or client data.\n// In a real version replace this node with HTTP Request or a read-only MySQL query\n// that returns the same shape: { records: [ { payment_id, status, amount, currency, created_at } ] }.\nconst settings = $('Settings').first().json;\nif (settings.simulate_outage === 'provider') {\n  throw new Error('Payment provider source unavailable (simulated outage): no data received');\n}\n\nconst records = [\n  {\n    \"payment_id\": \"PAY-1001\",\n    \"amount\": 49,\n    \"currency\": \"EUR\",\n    \"status\": \"succeeded\",\n    \"created_at\": \"2026-11-29T08:00:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1002\",\n    \"amount\": 49,\n    \"currency\": \"EUR\",\n    \"status\": \"pending\",\n    \"created_at\": \"2026-11-29T09:35:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1003\",\n    \"amount\": 79,\n    \"currency\": \"EUR\",\n    \"status\": \"pending\",\n    \"created_at\": \"2026-11-29T08:30:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1004\",\n    \"amount\": 49,\n    \"currency\": \"EUR\",\n    \"status\": \"succeeded\",\n    \"created_at\": \"2026-11-29T09:10:00Z\"\n  },\n  {\n    \"payment_id\": \"PAY-1005\",\n    \"amount\": 79,\n    \"currency\": \"EUR\",\n    \"status\": \"succeeded\",\n    \"created_at\": \"2026-11-29T07:45:00Z\"\n  }\n];\n\nreturn [{ json: { source: 'provider', record_count: records.length, records } }];\n"
+      },
+      "id": "1fc9958a-1c63-4971-8322-90471ad46d38",
+      "name": "Fetch provider payments (mock)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        -20
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Reconciliation logic (pure function, no n8n dependencies) ----\n// Same code is pasted into the n8n Code node \"Reconcile by payment_id\".\n\nconst STATUS_MAP = {\n  paid: 'paid', succeeded: 'paid', success: 'paid', completed: 'paid', captured: 'paid',\n  pending: 'pending', processing: 'pending', created: 'pending', requires_action: 'pending',\n  failed: 'failed', canceled: 'failed', cancelled: 'failed', declined: 'failed', expired: 'failed',\n};\n\nfunction normStatus(raw) {\n  if (raw === undefined || raw === null || raw === '') return 'not_found';\n  return STATUS_MAP[String(raw).toLowerCase().trim()] || 'unknown';\n}\n\nfunction formatAge(min) {\n  if (min === null) return 'n/a';\n  const h = Math.floor(min / 60);\n  const m = min % 60;\n  return h > 0 ? `${h}h ${m}m` : `${m}m`;\n}\n\nfunction groupById(records, sourceName) {\n  if (!Array.isArray(records)) {\n    throw new Error(`${sourceName}: data is not a list of payments. Check NOT completed.`);\n  }\n  const groups = new Map();\n  const invalid = [];\n  for (const r of records) {\n    const id = r && typeof r.payment_id === 'string' ? r.payment_id.trim() : '';\n    if (!id) { invalid.push(r); continue; }\n    if (!groups.has(id)) groups.set(id, []);\n    groups.get(id).push(r);\n  }\n  return { groups, invalid };\n}\n\n// Describes a group of records with the same payment_id inside ONE source.\nfunction describeGroup(list, sourceLabel) {\n  if (!list || list.length === 0) return { rec: null, status: 'not_found', dupReason: null };\n  const rec = list[0];\n  if (list.length === 1) return { rec, status: normStatus(rec.status), dupReason: null };\n  const statuses = [...new Set(list.map(r => normStatus(r.status)))];\n  const identical = list.every(r => JSON.stringify(r) === JSON.stringify(rec));\n  if (statuses.length > 1) {\n    return {\n      rec,\n      status: 'conflict(' + statuses.join('|') + ')',\n      dupReason: { code: 'CONFLICTING_DUPLICATE', text: `${list.length} records in ${sourceLabel} with different statuses` },\n    };\n  }\n  return {\n    rec,\n    status: statuses[0],\n    dupReason: {\n      code: 'DUPLICATE_RECORD',\n      text: `${list.length} ${identical ? 'identical' : 'non-identical'} records in ${sourceLabel}`,\n    },\n  };\n}\n\nfunction reconcile(moodleRecords, providerRecords, settings) {\n  const threshold = Number(settings.pending_threshold_minutes);\n  if (!Number.isFinite(threshold) || threshold <= 0) {\n    throw new Error('Settings: pending_threshold_minutes must be a positive number. Check NOT completed.');\n  }\n  const asOf = settings.as_of ? new Date(settings.as_of) : new Date();\n  if (isNaN(asOf.getTime())) throw new Error('Settings: as_of is not a valid ISO date. Check NOT completed.');\n\n  const m = groupById(moodleRecords, 'Moodle');\n  const p = groupById(providerRecords, 'Provider');\n  const ids = [...new Set([...m.groups.keys(), ...p.groups.keys()])].sort();\n\n  const payments = ids.map(id => {\n    const mg = describeGroup(m.groups.get(id), 'Moodle');\n    const pg = describeGroup(p.groups.get(id), 'Provider');\n    const reasons = [];\n    if (mg.dupReason) reasons.push(mg.dupReason);\n    if (pg.dupReason) reasons.push(pg.dupReason);\n\n    const times = [mg.rec, pg.rec]\n      .filter(r => r && r.created_at)\n      .map(r => new Date(r.created_at).getTime())\n      .filter(t => !isNaN(t));\n    const ageMin = times.length ? Math.max(0, Math.floor((asOf.getTime() - Math.min(...times)) / 60000)) : null;\n\n    const ms = mg.status, ps = pg.status;\n    const conflict = ms.startsWith('conflict') || ps.startsWith('conflict');\n    let category = 'OK';\n\n    if (!conflict) {\n      if (ms === 'unknown' || ps === 'unknown') {\n        reasons.push({ code: 'UNKNOWN_STATUS', text: `Unrecognized status (Moodle: ${mg.rec && mg.rec.status}, provider: ${pg.rec && pg.rec.status})` });\n      } else if (ps === 'paid' && ms !== 'paid') {\n        reasons.push({ code: 'PAID_NOT_IN_MOODLE', text: ms === 'not_found'\n          ? 'Provider confirmed payment, no record in Moodle'\n          : `Provider confirmed payment, Moodle status is \"${ms}\"` });\n      } else if (ms === 'paid' && ps !== 'paid') {\n        reasons.push({ code: 'MOODLE_PAID_NOT_CONFIRMED', text: `Moodle shows paid, provider status is \"${ps}\"` });\n      } else if (ms === 'pending' || ps === 'pending') {\n        if (ageMin !== null && ageMin >= threshold) {\n          reasons.push({ code: 'PENDING_STALE', text: `Pending for ${formatAge(ageMin)} (threshold ${threshold}m)` });\n        } else {\n          category = 'PENDING_FRESH';\n        }\n      } else if (ms === 'paid' && ps === 'paid') {\n        const a = mg.rec, b = pg.rec;\n        if (Number(a.amount) !== Number(b.amount) || String(a.currency) !== String(b.currency)) {\n          reasons.push({ code: 'AMOUNT_MISMATCH', text: `Moodle ${a.amount} ${a.currency} vs provider ${b.amount} ${b.currency}` });\n        }\n      } else if (ms !== ps) {\n        reasons.push({ code: 'STATUS_MISMATCH', text: `Moodle \"${ms}\" vs provider \"${ps}\"` });\n      }\n    }\n\n    if (reasons.length) category = reasons.map(r => r.code).join('+');\n    return {\n      payment_id: id,\n      moodle_status: ms,\n      provider_status: ps,\n      age_minutes: ageMin,\n      age: formatAge(ageMin),\n      category,\n      needs_attention: reasons.length > 0,\n      reason: reasons.map(r => r.text).join('; '),\n    };\n  });\n\n  const attention = payments.filter(x => x.needs_attention);\n  return {\n    check_status: 'completed',\n    as_of: asOf.toISOString(),\n    pending_threshold_minutes: threshold,\n    checked_count: payments.length,\n    attention_count: attention.length,\n    ok_count: payments.filter(x => x.category === 'OK').length,\n    pending_fresh_count: payments.filter(x => x.category === 'PENDING_FRESH').length,\n    invalid_records: { moodle: m.invalid.length, provider: p.invalid.length },\n    attention,\n    payments,\n  };\n}\n\n// ---- n8n wrapper ----\nconst settings = $('Settings').first().json;\nconst moodleRecords = $('Fetch Moodle payments (mock)').first().json.records;\nconst providerRecords = $('Fetch provider payments (mock)').first().json.records;\nreturn [{ json: reconcile(moodleRecords, providerRecords, settings) }];\n"
+      },
+      "id": "3926de9b-e08c-4283-b516-af45091daf1f",
+      "name": "Reconcile by payment_id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        -40
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69921a21-f3c4-4d6f-942b-99ac83bbad08",
+              "name": "check_status",
+              "value": "={{ $json.check_status }}",
+              "type": "string"
+            },
+            {
+              "id": "11be1070-abc5-4f5c-ab5d-a761050ffbe2",
+              "name": "as_of",
+              "value": "={{ $json.as_of }}",
+              "type": "string"
+            },
+            {
+              "id": "d7cc75fe-e6fd-4c0c-adf9-fedb3300d8b5",
+              "name": "checked_count",
+              "value": "={{ $json.checked_count }}",
+              "type": "number"
+            },
+            {
+              "id": "bc5e40a2-267e-47f9-b720-de8f8b42bc1b",
+              "name": "attention_count",
+              "value": "={{ $json.attention_count }}",
+              "type": "number"
+            },
+            {
+              "id": "ab035c4a-9e6a-43e5-8ace-4fe101aa4489",
+              "name": "report_text",
+              "value": "={{ 'PAYMENT RECONCILIATION - CHECK COMPLETED\\nAs of: ' + $json.as_of + ' | pending threshold: ' + $json.pending_threshold_minutes + ' min\\nChecked: ' + $json.checked_count + ' payments | need attention: ' + $json.attention_count + ' | OK: ' + $json.ok_count + ' | fresh pending (not a problem yet): ' + $json.pending_fresh_count + '\\n\\n' + ($json.attention_count === 0 ? 'No discrepancies found.' : 'Needs attention:\\n' + $json.attention.map(p => '- ' + p.payment_id + ' | Moodle: ' + p.moodle_status + ' | provider: ' + p.provider_status + ' | age: ' + p.age + ' | ' + p.reason).join('\\n')) }}",
+              "type": "string"
+            },
+            {
+              "id": "ce0bc94d-2d40-4a43-ad8f-323800f637b6",
+              "name": "attention",
+              "value": "={{ $json.attention }}",
+              "type": "array"
+            },
+            {
+              "id": "d6efaf95-1cd9-461e-a8e2-dcf66fbd1fa6",
+              "name": "payments",
+              "value": "={{ $json.payments }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4c3e9554-14f6-4cf2-ba30-23f97604dfe7",
+      "name": "Report: check completed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "attention",
+        "options": {}
+      },
+      "id": "2f997c5d-d0d3-4ae3-962a-5eae577d3aed",
+      "name": "Attention rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "591640ac-b11e-4404-9da8-44de0fc2bad7",
+              "name": "check_status",
+              "value": "incomplete",
+              "type": "string"
+            },
+            {
+              "id": "c6f41574-5852-4ea8-bf74-1f8da91614b0",
+              "name": "failed_step",
+              "value": "={{ $prevNode.name }}",
+              "type": "string"
+            },
+            {
+              "id": "aed3c5cd-2b1c-4780-ba10-d6ed516c4113",
+              "name": "error_message",
+              "value": "={{ (typeof $json.error === 'object' && $json.error !== null ? ($json.error.message || JSON.stringify($json.error)) : ($json.error || 'unknown error')) }}",
+              "type": "string"
+            },
+            {
+              "id": "23b95105-3ce1-4e6f-9b80-a780f3935d3b",
+              "name": "report_text",
+              "value": "={{ 'PAYMENT RECONCILIATION - CHECK NOT COMPLETED\\nThis is NOT \"no problems found\": payments were not fully compared.\\nFailed step: ' + $prevNode.name + '\\nError: ' + (typeof $json.error === 'object' && $json.error !== null ? ($json.error.message || JSON.stringify($json.error)) : ($json.error || 'unknown error')) + '\\nNext: open Executions to see the error, fix the cause, then run again.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "982fd147-6e33-4f3d-943f-3d94ff353a7b",
+      "name": "Report: check NOT completed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ \"Reconciliation NOT completed. Failed step: \" + $json.failed_step + \". Error: \" + $json.error_message }}"
+      },
+      "id": "343a5b67-1210-48c3-9f57-1003b5d97db6",
+      "name": "Mark run as failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1380,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Fetch Moodle payments (mock)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Moodle payments (mock)": {
+      "main": [
+        [
+          {
+            "node": "Fetch provider payments (mock)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report: check NOT completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch provider payments (mock)": {
+      "main": [
+        [
+          {
+            "node": "Reconcile by payment_id",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report: check NOT completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile by payment_id": {
+      "main": [
+        [
+          {
+            "node": "Report: check completed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report: check NOT completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report: check completed": {
+      "main": [
+        [
+          {
+            "node": "Attention rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report: check NOT completed": {
+      "main": [
+        [
+          {
+            "node": "Mark run as failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
